@@ -810,6 +810,15 @@
     return `${g}상`;
   }
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   function launchConfetti(count = 32) {
     const layer = document.getElementById("confettiLayer");
     const colors = ["#facc15", "#ec4899", "#22d3ee", "#84cc16", "#f97316"];
@@ -842,7 +851,7 @@
         btn.className = `kuji-card opened grade-${t.grade}`;
         btn.disabled = true;
         const gradeImg = t.grade === "E"
-          ? `<img src="e-momonga.jpg" alt="E상" style="width:20px;height:20px;border-radius:5px;object-fit:cover;vertical-align:middle;margin-left:4px;background:#fff;">`
+          ? `<img src="e-momonga.png" alt="E상" style="height:21px;width:auto;vertical-align:middle;margin-left:4px;">`
           : t.grade === "A"
             ? `<img src="a-usagi.png" alt="A상" style="height:22px;width:auto;vertical-align:middle;margin-left:4px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);">`
             : (t.grade === "B" || t.grade === "C" || t.grade === "D")
@@ -946,7 +955,7 @@
     const gradeEl = document.getElementById("innerGradeText");
     gradeEl.className = `inner-grade-text is-${grade}`;
     if (grade === "E") {
-      gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="e-momonga.jpg" alt="E상" style="width:48px;height:48px;border-radius:10px;object-fit:cover;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,0.4);">`;
+      gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="e-momonga.png" alt="E상" style="height:50px;width:auto;">`;
     } else if (grade === "A") {
       gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="a-usagi.png" alt="A상" style="height:54px;width:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff);">`;
     } else if (grade === "B" || grade === "C" || grade === "D") {
