@@ -698,7 +698,7 @@
 
   const DEFAULT_CONFIG = {
     title: "썸머 랜덤 복권",
-    lastOne: "🏆 라스트원상 · 마지막 1장 특급 보너스!",
+    lastOne: "🏆 라스트원상",
     prizes: [
       { grade: "A", name: "🎬 무비티켓", count: 1 },
       { grade: "B", name: "🍑 복숭아 세트", count: 1 },
@@ -840,9 +840,13 @@
       if (t.opened) {
         btn.className = `kuji-card opened grade-${t.grade}`;
         btn.disabled = true;
-        const eImg = t.grade === "E" ? `<img src="e-momonga.jpg" alt="E상" style="width:20px;height:20px;border-radius:5px;object-fit:cover;vertical-align:middle;margin-left:4px;background:#fff;">` : "";
+        const gradeImg = t.grade === "E"
+          ? `<img src="e-momonga.jpg" alt="E상" style="width:20px;height:20px;border-radius:5px;object-fit:cover;vertical-align:middle;margin-left:4px;background:#fff;">`
+          : t.grade === "A"
+            ? `<img src="a-usagi.png" alt="A상" style="height:22px;width:auto;vertical-align:middle;margin-left:4px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);">`
+            : "";
         btn.innerHTML = `
-          <div class="opened-grade-txt">${gradeLabel(t.grade)}${eImg}</div>
+          <div class="opened-grade-txt">${gradeLabel(t.grade)}${gradeImg}</div>
           <div class="opened-no">No.${numStr}</div>
         `;
         if (t.winnerName) {
@@ -886,7 +890,7 @@
       <div class="p-name"></div>
       <div class="p-cnt"><strong>${remain > 0 ? 1 : 0}</strong>/1</div>
     `;
-    lastRow.querySelector(".p-name").textContent = config.lastOne;
+    lastRow.querySelector(".p-name").innerHTML = `${escapeHtml(config.lastOne)} <img src="a-usagi.png" alt="라스트원상" style="height:22px;width:auto;vertical-align:middle;margin-left:4px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);">`;
     prizeList.appendChild(lastRow);
 
     const histEl = document.getElementById("historyList");
@@ -940,6 +944,8 @@
     gradeEl.className = `inner-grade-text is-${grade}`;
     if (grade === "E") {
       gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="e-momonga.jpg" alt="E상" style="width:48px;height:48px;border-radius:10px;object-fit:cover;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,0.4);">`;
+    } else if (grade === "A") {
+      gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="a-usagi.png" alt="A상" style="height:54px;width:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff);">`;
     } else {
       gradeEl.textContent = gradeLabel(grade);
     }
@@ -1034,7 +1040,7 @@
     const lastBox = document.getElementById("revLastOne");
     if (isLastOne) {
       lastBox.style.display = "block";
-      lastBox.textContent = `🏆 마지막 12번째 보너스! ${config.lastOne}`;
+      lastBox.innerHTML = `${escapeHtml(config.lastOne)} 당첨! <img src="a-usagi.png" alt="라스트원상" style="height:26px;width:auto;vertical-align:middle;margin-left:4px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);">`;
     } else {
       lastBox.style.display = "none";
     }
