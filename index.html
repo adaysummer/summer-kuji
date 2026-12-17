@@ -1115,7 +1115,19 @@
   }
 
   async function saveWinnerAndClose() {
-    const nameVal = document.getElementById("winnerNameInput").value.trim();
+    const winnerWrap = document.getElementById("winnerInputWrap");
+    const nameInput = document.getElementById("winnerNameInput");
+    const needName = winnerWrap.style.display !== "none";
+    const nameVal = nameInput.value.trim();
+
+    if (needName && !nameVal) {
+      nameInput.style.borderColor = "#f87171";
+      nameInput.style.boxShadow = "0 0 0 3px rgba(248, 113, 113, 0.25)";
+      nameInput.placeholder = "당첨자 이름을 꼭 입력해 주세요!";
+      nameInput.focus();
+      return;
+    }
+
     const tid = activeTicketId;
     if (tid != null && nameVal) {
       syncing = true;
@@ -1147,6 +1159,10 @@
 
   document.getElementById("cancelOpenBtn").addEventListener("click", closeOpenModal);
   document.getElementById("doneOpenBtn").addEventListener("click", saveWinnerAndClose);
+  document.getElementById("winnerNameInput").addEventListener("input", e => {
+    e.target.style.borderColor = "";
+    e.target.style.boxShadow = "";
+  });
   document.getElementById("winnerNameInput").addEventListener("keydown", e => {
     if (e.key === "Enter") saveWinnerAndClose();
   });
