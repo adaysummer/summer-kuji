@@ -332,11 +332,12 @@
 
   .overlay {
     position: fixed; inset: 0;
-    background: rgba(8, 7, 18, 0.58);
+    background: rgba(8, 7, 18, 0.88);
     display: none; align-items: center; justify-content: center;
     padding: 18px; z-index: 100;
     overscroll-behavior: contain;
-    touch-action: none;
+    overflow-y: auto;
+    touch-action: manipulation;
   }
   .overlay.show { display: flex; }
 
@@ -844,7 +845,9 @@
           ? `<img src="e-momonga.jpg" alt="E상" style="width:20px;height:20px;border-radius:5px;object-fit:cover;vertical-align:middle;margin-left:4px;background:#fff;">`
           : t.grade === "A"
             ? `<img src="a-usagi.png" alt="A상" style="height:22px;width:auto;vertical-align:middle;margin-left:4px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);">`
-            : "";
+            : (t.grade === "B" || t.grade === "C" || t.grade === "D")
+              ? `<img src="bcd-chiikawa.png" alt="${t.grade}상" style="height:21px;width:auto;vertical-align:middle;margin-left:4px;">`
+              : "";
         btn.innerHTML = `
           <div class="opened-grade-txt">${gradeLabel(t.grade)}${gradeImg}</div>
           <div class="opened-no">No.${numStr}</div>
@@ -946,6 +949,8 @@
       gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="e-momonga.jpg" alt="E상" style="width:48px;height:48px;border-radius:10px;object-fit:cover;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,0.4);">`;
     } else if (grade === "A") {
       gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="a-usagi.png" alt="A상" style="height:54px;width:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff);">`;
+    } else if (grade === "B" || grade === "C" || grade === "D") {
+      gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="bcd-chiikawa.png" alt="${grade}상" style="height:50px;width:auto;">`;
     } else {
       gradeEl.textContent = gradeLabel(grade);
     }
@@ -965,6 +970,7 @@
     document.getElementById("stageSub").style.display = "block";
     document.getElementById("winnerInputWrap").style.display = "block";
     document.getElementById("winnerNameInput").value = "";
+    document.querySelector(".kuji-inner-sheet").style.visibility = "hidden";
     peelSkin.style.transition = "none";
     foldEdge.style.transition = "none";
     peelHandle.style.transition = "none";
@@ -985,6 +991,7 @@
 
   async function finishPeel() {
     if (completed || activeTicketId == null) return;
+    document.querySelector(".kuji-inner-sheet").style.visibility = "visible";
     completed = true;
     syncing = true;
 
@@ -1074,6 +1081,7 @@
 
   function beginDrag(clientX) {
     if (completed) return;
+    document.querySelector(".kuji-inner-sheet").style.visibility = "visible";
     dragging = true;
     dragStartX = clientX;
     peelSkin.style.transition = "none";
@@ -1149,16 +1157,6 @@
 
     const tid = activeTicketId;
     if (tid != null && nameVal) {
-      syncing = true;
-      try {
-        const latest = await fetchRemote();
-        if (latest && Array.isArray(latest.tickets)) {
-          config = latest.config || config;
-          tickets = latest.tickets;
-          history = Array.isArray(latest.history) ? latest.history : [];
-          currentRound = latest.round || currentRound;
-        }
-      } catch {}
       const t = tickets.find(x => x.id === tid);
       if (t) t.winnerName = nameVal;
       for (let i = history.length - 1; i >= 0; i--) {
@@ -1167,11 +1165,30 @@
           break;
         }
       }
+      render();
+      closeOpenModal();
+      syncing = true;
       try {
+        const latest = await fetchRemote();
+        if (latest && Array.isArray(latest.tickets)) {
+          config = latest.config || config;
+          tickets = latest.tickets;
+          history = Array.isArray(latest.history) ? latest.history : [];
+          currentRound = latest.round || currentRound;
+          const lt = tickets.find(x => x.id === tid);
+          if (lt) lt.winnerName = nameVal;
+          for (let i = history.length - 1; i >= 0; i--) {
+            if (history[i].ticketId === tid) {
+              history[i].winnerName = nameVal;
+              break;
+            }
+          }
+        }
         await pushRemote({ config, tickets, history, round: currentRound });
       } catch {}
       syncing = false;
       render();
+      return;
     }
     closeOpenModal();
   }
@@ -1244,16 +1261,16 @@
   document.getElementById("openResetBtn").addEventListener("click", () => resetOverlay.classList.add("show"));
   document.getElementById("cancelResetBtn").addEventListener("click", () => resetOverlay.classList.remove("show"));
   document.getElementById("confirmResetBtn").addEventListener("click", async () => {
-    syncing = true;
     tickets = buildTickets(config);
     history = [];
     currentRound += 1;
+    resetOverlay.classList.remove("show");
+    render();
+    syncing = true;
     try {
       await pushRemote({ config, tickets, history, round: currentRound });
     } catch {}
     syncing = false;
-    render();
-    resetOverlay.classList.remove("show");
   });
 
   render();
