@@ -331,11 +331,13 @@
     background: rgba(8, 7, 18, 0.58);
     display: none; align-items: center; justify-content: center;
     padding: 18px; z-index: 100;
+    overscroll-behavior: contain;
+    touch-action: none;
   }
   .overlay.show { display: flex; }
 
   .open-stage {
-    width: 100%; max-width: 390px; text-align: center;
+    width: 78%; max-width: 300px; text-align: center;
     animation: ticketPopUp 0.42s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
   }
   @keyframes ticketPopUp {
@@ -352,7 +354,7 @@
   .kuji-peel-frame {
     position: relative;
     width: 100%;
-    height: 186px;
+    height: 164px;
     margin: 0 auto 20px;
     user-select: none;
     touch-action: none;
@@ -1079,8 +1081,16 @@
     setPeelProgress(0);
   }
 
-  peelHandle.addEventListener("touchstart", e => beginDrag(e.touches[0].clientX), { passive: true });
-  window.addEventListener("touchmove", e => { if (dragging) moveDrag(e.touches[0].clientX); }, { passive: true });
+  peelHandle.addEventListener("touchstart", e => {
+    e.preventDefault();
+    beginDrag(e.touches[0].clientX);
+  }, { passive: false });
+  window.addEventListener("touchmove", e => {
+    if (dragging) {
+      e.preventDefault();
+      moveDrag(e.touches[0].clientX);
+    }
+  }, { passive: false });
   window.addEventListener("touchend", endDrag);
 
   peelHandle.addEventListener("mousedown", e => beginDrag(e.clientX));
