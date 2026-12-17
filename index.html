@@ -694,11 +694,11 @@
     title: "썸머쿠지",
     lastOne: "🏆 라스트원상 · 마지막 1장 특급 보너스!",
     prizes: [
-      { grade: "A", name: "👑 A상 · 오늘의 대박 메인 상품", count: 1 },
-      { grade: "B", name: "✨ B상 · 스페셜 기프트", count: 1 },
-      { grade: "C", name: "🎉 C상 · 알찬 럭키 선물", count: 1 },
-      { grade: "D", name: "🍀 D상 · 소소한 행운 선물", count: 1 },
-      { grade: "E", name: "🎁 E상 · 럭키 보너스 선물", count: 8 }
+      { grade: "A", name: "🎬 무비티켓", count: 1 },
+      { grade: "B", name: "🍑 복숭아 세트", count: 1 },
+      { grade: "C", name: "🧀 황치즈 세트", count: 1 },
+      { grade: "D", name: "🎁 잡코 세트", count: 1 },
+      { grade: "E", name: "💊 숙취해소제", count: 8 }
     ]
   };
 
@@ -1025,6 +1025,9 @@
     } else {
       lastBox.style.display = "none";
     }
+
+    const needWinnerName = ticket.grade !== "E" || isLastOne;
+    document.getElementById("winnerInputWrap").style.display = needWinnerName ? "block" : "none";
 
     revealedBanner.classList.add("show");
     preOpenBtns.style.display = "none";
