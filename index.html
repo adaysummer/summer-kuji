@@ -400,6 +400,10 @@
     font-size: 56px; line-height: 1; letter-spacing: 2px; color: #fff;
     text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
     margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
   }
   .inner-grade-text.is-A { color: #fde047; text-shadow: 0 0 24px rgba(250, 204, 21, 0.65); }
   .inner-grade-text.is-B { color: #fca5a5; }
@@ -836,8 +840,9 @@
       if (t.opened) {
         btn.className = `kuji-card opened grade-${t.grade}`;
         btn.disabled = true;
+        const eImg = t.grade === "E" ? `<img src="e-momonga.jpg" alt="E상" style="width:20px;height:20px;border-radius:5px;object-fit:cover;vertical-align:middle;margin-left:4px;background:#fff;">` : "";
         btn.innerHTML = `
-          <div class="opened-grade-txt">${gradeLabel(t.grade)}</div>
+          <div class="opened-grade-txt">${gradeLabel(t.grade)}${eImg}</div>
           <div class="opened-no">No.${numStr}</div>
         `;
         if (t.winnerName) {
@@ -930,16 +935,24 @@
     peelHandle.style.left = `${6 + (maxPx * p) / 100}px`;
   }
 
+  function setInnerGradeDisplay(grade) {
+    const gradeEl = document.getElementById("innerGradeText");
+    gradeEl.className = `inner-grade-text is-${grade}`;
+    if (grade === "E") {
+      gradeEl.innerHTML = `<span>${gradeLabel(grade)}</span><img src="e-momonga.jpg" alt="E상" style="width:48px;height:48px;border-radius:10px;object-fit:cover;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,0.4);">`;
+    } else {
+      gradeEl.textContent = gradeLabel(grade);
+    }
+  }
+
   function startOpenTicket(ticketId) {
     activeTicketId = ticketId;
     completed = false;
     const t = tickets.find(x => x.id === ticketId);
     document.getElementById("bigTicketNo").textContent = `No. ${String(ticketId).padStart(2, "0")}`;
 
-    const gradeEl = document.getElementById("innerGradeText");
     if (t) {
-      gradeEl.textContent = gradeLabel(t.grade);
-      gradeEl.className = `inner-grade-text is-${t.grade}`;
+      setInnerGradeDisplay(t.grade);
     }
 
     document.getElementById("stageHeading").textContent = "쿠폰을 오픈합니다.";
@@ -1012,9 +1025,7 @@
       winnerName: ""
     });
 
-    const gradeEl = document.getElementById("innerGradeText");
-    gradeEl.textContent = gradeLabel(ticket.grade);
-    gradeEl.className = `inner-grade-text is-${ticket.grade}`;
+    setInnerGradeDisplay(ticket.grade);
 
     document.getElementById("stageHeading").textContent = "🎉 축하합니다!";
     document.getElementById("stageSub").style.display = "none";
